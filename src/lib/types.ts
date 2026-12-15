@@ -18,7 +18,16 @@ export interface Serie {
 	episodios: Episodio[];
 }
 
+export type Etapa = 'Apresentacao' | 'Cena' | 'Resposta' | 'Devolutiva' | 'Fechamento';
+
+export interface VideoEtapa {
+	src: string;
+	legendas: string;
+	transcricao: string;
+}
+
 export interface Roteiro {
+	midia?: Partial<Record<Etapa, VideoEtapa>>;
 	competencia: string;
 	intro: string;
 	foto: string;

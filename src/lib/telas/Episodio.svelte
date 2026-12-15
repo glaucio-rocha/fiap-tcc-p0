@@ -3,9 +3,10 @@
 	import { fotoInterlocutor, fotosMentora } from '../config/fotografias';
 	import { untrack } from 'svelte';
 	import Foto from './Foto.svelte';
+	import VideoMentora from './VideoMentora.svelte';
 	import { avaliar, type Avaliacao } from '../motor';
 	import { episodioPorId, sinopseEpisodio, temRoteiro } from '../auxiliar';
-	import { roteiros, type Roteiro } from '../types';
+	import { roteiros, type Etapa, type Roteiro } from '../types';
 	import {
 		concluirEpisodio,
 		episodioLiberado,
@@ -19,7 +20,6 @@
 
 	let { id }: { id: string } = $props();
 
-	type Etapa = 'Apresentacao' | 'Cena' | 'Resposta' | 'Devolutiva' | 'Fechamento';
 	const ORDEM: Etapa[] = ['Apresentacao', 'Cena', 'Resposta', 'Devolutiva', 'Fechamento'];
 	const ROTULOS: Record<Etapa, string> = {
 		Apresentacao: 'Apresentação',
@@ -46,6 +46,7 @@
 		return null;
 	});
 
+	let apresentacao = $state<VideoMentora>();
 	let etapa = $state<Etapa>('Apresentacao');
 	let maxAtingida = $state(0);
 	let resposta = $state('');
@@ -57,7 +58,7 @@
 	let retomada = $state<string | null>(null);
 
 	// Reinicia a tela ao trocar de episódio, retomando rascunho salvo.
-	$effect(() => {
+	$effect.pre(() => {
 		const episodioId = id;
 		const roteiroAtual = roteiro;
 		untrack(() => {
@@ -114,6 +115,7 @@
 	}
 
 	function rever(): void {
+		if (etapa === 'Apresentacao' && apresentacao?.repetir()) return;
 		avisoRever = true;
 	}
 
@@ -208,12 +210,20 @@
 		<section aria-labelledby="t-apresentacao">
 			<h2 id="t-apresentacao" class="visually-hidden">Apresentação</h2>
 			<div class="foto-larga" style="min-height:58vh">
-				<Foto {...fotosMentora.Apresentacao} />
-				<div class="foto-legenda">{roteiro.intro}</div>
+				{#if roteiro.midia?.Apresentacao}
+					{#key roteiro.midia.Apresentacao.src}
+						<VideoMentora bind:this={apresentacao} midia={roteiro.midia.Apresentacao} poster={fotosMentora.Apresentacao} />
+					{/key}
+				{:else}
+					<Foto {...fotosMentora.Apresentacao} />
+					<div class="foto-legenda">{roteiro.intro}</div>
+				{/if}
 			</div>
 			{#if avisoRever}
 				<p class="largura legenda-suave" role="status" style="padding-top:10px">
-					Rever: sem vídeo real no protótipo, o conteúdo é reapresentado.
+					{roteiro.midia?.Apresentacao
+						? 'A apresentação está disponível em foto e texto.'
+						: 'Rever: sem vídeo real no protótipo, o conteúdo é reapresentado.'}
 				</p>
 			{/if}
 			<div class="largura" style="display:flex;gap:12px;padding:18px 3vw 26px">

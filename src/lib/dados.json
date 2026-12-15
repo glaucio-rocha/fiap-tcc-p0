@@ -317,6 +317,13 @@
     "a3": {
       "competencia": "Escuta ativa",
       "intro": "Como recuperar a confiança depois de uma falha no atendimento?",
+      "midia": {
+        "Apresentacao": {
+          "src": "/videos/a3/a3-01-abertura.mp4",
+          "legendas": "/videos/a3/a3-01-abertura.pt-BR.vtt",
+          "transcricao": "Já precisou atender alguém que estava muito irritado e, para complicar, tinha toda a razão?"
+        }
+      },
       "foto": "/fotos/cliente.png",
       "cena": "Já liguei duas vezes. A cobrança voltou. Por que eu deveria acreditar em vocês agora?",
       "pergunta": "Você confirmou a falha. Como começaria a conversa?",

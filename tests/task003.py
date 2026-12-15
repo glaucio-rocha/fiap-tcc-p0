@@ -96,13 +96,18 @@ class Acceptance:
         expect(link).to_have_attribute("href", f"#/episodio/{episode}")
         return link
 
-    def stage(self, index, photo, panel, alt):
+    def stage(self, index, photo, panel, alt, video=False):
         stages = self.role("navigation", f"Etapas {'do' if self.pratica == 'exercício' else 'da'} {self.pratica}")
         expect(stages.get_by_role("button")).to_have_count(5)
         for button in stages.get_by_role("button").all():
             expect(button).to_be_in_viewport(ratio=1)
         assert stages.locator("[aria-current=step]").inner_text().startswith(f"{index}.")
         expect(self.page.locator(".painel-marfim")).to_have_count(int(panel))
+        if video:
+            player = self.page.locator(".foto-larga video")
+            expect(player).to_have_attribute("aria-label", "Vídeo da mentora")
+            expect(player).to_have_attribute("poster", re.compile(r"/fotos/" + photo + r"$"))
+            return
         img = self.page.locator(".foto-larga img")
         expect(img).to_have_attribute("alt", alt)
         expect(img).to_have_attribute("src", re.compile(r"/fotos/" + photo + r"$"))
@@ -119,7 +124,7 @@ class Acceptance:
         self.heading(title)
         self.capture(f"{prefix}-inicio")
         self.cta("Iniciar", episode).click()
-        self.stage(1, "mentora.png", False, "Fotografia da mentora")
+        self.stage(1, "mentora.png", False, "Fotografia da mentora", video=episode == "a3")
         self.capture(f"{prefix}-01-apresentacao")
         self.button("Avançar")
         self.stage(2, photo, False, interlocutor)
