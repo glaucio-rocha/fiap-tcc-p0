@@ -1,0 +1,383 @@
+{
+  "perfis": {
+    "Marina": [
+      "Atendimento",
+      "a3"
+    ],
+    "Rafael": [
+      "Liderança",
+      "l2"
+    ],
+    "Patrícia": [
+      "Administração"
+    ]
+  },
+  "indicadores_ativos_conclusoes_repeticoes": {
+    "Atendimento": [
+      84,
+      216,
+      47
+    ],
+    "Liderança": [
+      32,
+      96,
+      18
+    ]
+  },
+  "series": [
+    {
+      "id": "a",
+      "titulo": "Clientes insatisfeitos",
+      "capa": "/fotos/atendente.png",
+      "origem": "Catálogo geral",
+      "ordem": "recomendada",
+      "concluidos": {
+        "Marina": 2
+      },
+      "episodios": [
+        {
+          "id": "a1",
+          "titulo": "O primeiro contato",
+          "minutos": 4
+        },
+        {
+          "id": "a2",
+          "titulo": "Ouvir antes de responder",
+          "minutos": 6
+        },
+        {
+          "id": "a3",
+          "titulo": "Quando o cliente tem razão",
+          "minutos": 5
+        },
+        {
+          "id": "a4",
+          "titulo": "Quando o pedido não é possível",
+          "minutos": 5
+        },
+        {
+          "id": "a5",
+          "titulo": "Recuperando a confiança",
+          "minutos": 5
+        }
+      ]
+    },
+    {
+      "id": "l",
+      "titulo": "Primeira liderança",
+      "capa": "/fotos/gestor.png",
+      "origem": "Catálogo geral",
+      "ordem": "recomendada",
+      "concluidos": {
+        "Rafael": 1
+      },
+      "episodios": [
+        {
+          "id": "l1",
+          "titulo": "Conheça a equipe",
+          "minutos": 5
+        },
+        {
+          "id": "l2",
+          "titulo": "Quando a entrega fica abaixo do esperado",
+          "minutos": 6
+        },
+        {
+          "id": "l3",
+          "titulo": "Definir prioridades",
+          "minutos": 5
+        },
+        {
+          "id": "l4",
+          "titulo": "Apoiar sem controlar",
+          "minutos": 5
+        },
+        {
+          "id": "l5",
+          "titulo": "Reconhecer avanços",
+          "minutos": 5
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "titulo": "Conversas difíceis",
+      "capa": "/fotos/conversa.png",
+      "origem": "Catálogo geral",
+      "ordem": "recomendada",
+      "concluidos": {
+        "Marina": 1,
+        "Rafael": 2
+      },
+      "episodios": [
+        {
+          "id": "c1",
+          "titulo": "Preparar a conversa",
+          "minutos": 6
+        },
+        {
+          "id": "c2",
+          "titulo": "Lidar com discordância",
+          "minutos": 5
+        },
+        {
+          "id": "c3",
+          "titulo": "Dizer não",
+          "minutos": 5
+        },
+        {
+          "id": "c4",
+          "titulo": "Reduzir a tensão",
+          "minutos": 5
+        },
+        {
+          "id": "c5",
+          "titulo": "Construir acordos",
+          "minutos": 5
+        },
+        {
+          "id": "c6",
+          "titulo": "Retomar o diálogo",
+          "minutos": 5
+        }
+      ]
+    },
+    {
+      "id": "s",
+      "titulo": "Comunicação assertiva",
+      "capa": "/fotos/colaboradora.png",
+      "origem": "Catálogo geral",
+      "ordem": "recomendada",
+      "concluidos": {
+        "Marina": 3,
+        "Rafael": 3
+      },
+      "episodios": [
+        {
+          "id": "s1",
+          "titulo": "Falar com clareza",
+          "minutos": 5
+        },
+        {
+          "id": "s2",
+          "titulo": "Descrever fatos",
+          "minutos": 5
+        },
+        {
+          "id": "s3",
+          "titulo": "Expressar limites",
+          "minutos": 5
+        },
+        {
+          "id": "s4",
+          "titulo": "Pedir ajuda",
+          "minutos": 5
+        },
+        {
+          "id": "s5",
+          "titulo": "Ouvir objeções",
+          "minutos": 5
+        },
+        {
+          "id": "s6",
+          "titulo": "Reformular",
+          "minutos": 5
+        },
+        {
+          "id": "s7",
+          "titulo": "Confirmar",
+          "minutos": 5
+        },
+        {
+          "id": "s8",
+          "titulo": "Combinar ações",
+          "minutos": 5
+        }
+      ]
+    },
+    {
+      "id": "n",
+      "titulo": "Negociação de prazos",
+      "capa": "/fotos/gestor.png",
+      "origem": "Catálogo geral",
+      "ordem": "recomendada",
+      "concluidos": {
+        "Marina": 1
+      },
+      "episodios": [
+        {
+          "id": "n1",
+          "titulo": "Estimar esforço",
+          "minutos": 5
+        },
+        {
+          "id": "n2",
+          "titulo": "Explicar riscos",
+          "minutos": 5
+        },
+        {
+          "id": "n3",
+          "titulo": "Oferecer alternativas",
+          "minutos": 5
+        },
+        {
+          "id": "n4",
+          "titulo": "Registrar o acordo",
+          "minutos": 5
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "titulo": "Delegar com clareza",
+      "capa": "/fotos/conversa.png",
+      "origem": "Catálogo geral",
+      "ordem": "recomendada",
+      "concluidos": {
+        "Rafael": 2
+      },
+      "episodios": [
+        {
+          "id": "d1",
+          "titulo": "Escolher a tarefa",
+          "minutos": 5
+        },
+        {
+          "id": "d2",
+          "titulo": "Explicitar o objetivo",
+          "minutos": 5
+        },
+        {
+          "id": "d3",
+          "titulo": "Dar autonomia",
+          "minutos": 5
+        },
+        {
+          "id": "d4",
+          "titulo": "Acompanhar",
+          "minutos": 5
+        }
+      ]
+    },
+    {
+      "id": "p",
+      "titulo": "Atendimento na nossa empresa",
+      "capa": "/fotos/mentora.png",
+      "origem": "Trilha personalizada",
+      "ordem": "sequencial",
+      "concluidos": {
+        "Marina": 0
+      },
+      "episodios": [
+        {
+          "id": "p1",
+          "titulo": "Consultar o protocolo",
+          "minutos": 5
+        },
+        {
+          "id": "p2",
+          "titulo": "Encaminhar casos",
+          "minutos": 5
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "titulo": "Empatia no trabalho",
+      "capa": "/fotos/colaboradora.png",
+      "origem": "Catálogo geral",
+      "ordem": "recomendada",
+      "concluidos": {
+        "Marina": 0,
+        "Rafael": 0
+      },
+      "episodios": [
+        {
+          "id": "e1",
+          "titulo": "Ouvir uma preocupação",
+          "minutos": 5
+        },
+        {
+          "id": "e2",
+          "titulo": "Validar a perspectiva",
+          "minutos": 5
+        }
+      ]
+    }
+  ],
+  "historico": {
+    "Marina": {
+      "a2": [
+        "Vou consultar seu cadastro.",
+        "Antes de consultar seu cadastro, pode me contar o que aconteceu?"
+      ]
+    }
+  },
+  "roteiros": {
+    "a3": {
+      "competencia": "Escuta ativa",
+      "intro": "Como recuperar a confiança depois de uma falha no atendimento?",
+      "foto": "/fotos/cliente.png",
+      "cena": "Já liguei duas vezes. A cobrança voltou. Por que eu deveria acreditar em vocês agora?",
+      "pergunta": "Você confirmou a falha. Como começaria a conversa?",
+      "exemplo": "Reconheço que você já nos procurou duas vezes.",
+      "grupos": [
+        [
+          [
+            "duas vezes",
+            "ja ligou",
+            "ja nos procurou"
+          ],
+          "Você retomou o histórico da cliente."
+        ],
+        [
+          [
+            "ate hoje",
+            "amanha",
+            "ate as"
+          ],
+          "Você indicou quando haverá retorno."
+        ]
+      ],
+      "proximos": [
+        "Como combinar um prazo realista?",
+        "Como reconhecer as tentativas anteriores?",
+        "Como confirmar se o combinado atende à cliente?"
+      ],
+      "neutra": "Como mostrar que você conhece o histórico dela?",
+      "fim": "Reconheça o que aconteceu e combine um retorno que possa cumprir."
+    },
+    "l2": {
+      "competencia": "Assertividade",
+      "intro": "Como conversar sobre o resultado sem desmotivar a pessoa?",
+      "foto": "/fotos/colaboradora.png",
+      "cena": "Enviei o relatório no prazo. Achei que as fontes poderiam ficar para depois.",
+      "pergunta": "A equipe não conseguiu conferir os números. Como você abriria a conversa?",
+      "exemplo": "Faltaram as fontes. O que aconteceu?",
+      "grupos": [
+        [
+          [
+            "fontes",
+            "conferir os numeros"
+          ],
+          "Você apontou um aspecto concreto da entrega."
+        ],
+        [
+          [
+            "o que aconteceu",
+            "pode me contar",
+            "como voce"
+          ],
+          "Você convidou a pessoa a explicar sua perspectiva."
+        ]
+      ],
+      "proximos": [
+        "Como ouvir a outra pessoa?",
+        "Como explicitar o impacto?",
+        "Como combinar a revisão?"
+      ],
+      "neutra": "Que fato específico você gostaria de discutir?",
+      "fim": "Descreva o fato, ouça a perspectiva e combine a próxima entrega."
+    }
+  }
+}
