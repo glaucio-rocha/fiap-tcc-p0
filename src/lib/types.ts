@@ -41,6 +41,7 @@ export interface Tentativa {
 export interface Progresso {
 	serieConcluidos: Record<string, string[]>;
 	tentativas: Record<string, Tentativa[]>;
+	iniciadas?: Record<string, true>;
 	rascunho: Record<string, { etapa: string; texto: string }>;
 	minutos: Record<string, number>;
 }

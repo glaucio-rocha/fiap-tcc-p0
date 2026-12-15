@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { editorial } from '../config/editorial';
+	import { fotoInterlocutor, fotosMentora } from '../config/fotografias';
 	import { untrack } from 'svelte';
 	import Foto from './Foto.svelte';
 	import { avaliar, type Avaliacao } from '../motor';
@@ -7,7 +9,7 @@
 	import {
 		concluirEpisodio,
 		episodioLiberado,
-		estado,
+		iniciarEpisodio,
 		navegar,
 		progresso,
 		registrarTentativa,
@@ -27,10 +29,7 @@
 		Fechamento: 'Fechamento'
 	};
 
-	const fotoMentor: Record<string, string> = {
-		Marina: '/fotos/mentora.png',
-		Rafael: '/fotos/gestor.png'
-	};
+	const { rotulos, textos, mensagens } = editorial;
 
 	const alvo = $derived(episodioPorId(id));
 	const serie = $derived(alvo?.serie ?? null);
@@ -40,9 +39,9 @@
 
 	const acessoNegado = $derived.by(() => {
 		if (!serie) return null;
-		if (!serieLiberada(serie.id)) return 'Esta série não está liberada para o seu grupo.';
+		if (!serieLiberada(serie.id)) return textos.semAcesso;
 		if (!episodioLiberado(serie.id, id)) {
-			return 'Série de ordem sequencial: conclua os episódios anteriores antes deste.';
+			return textos.prerequisito;
 		}
 		return null;
 	});
@@ -50,6 +49,7 @@
 	let etapa = $state<Etapa>('Apresentacao');
 	let maxAtingida = $state(0);
 	let resposta = $state('');
+	let textoEnviado = $state('');
 	let modoFala = $state(false);
 	let devolutiva = $state<Avaliacao | null>(null);
 	let avisoRever = $state(false);
@@ -59,6 +59,7 @@
 	// Reinicia a tela ao trocar de episódio, retomando rascunho salvo.
 	$effect(() => {
 		const episodioId = id;
+		const roteiroAtual = roteiro;
 		untrack(() => {
 			const r = progresso().rascunho[episodioId];
 			concluido = false;
@@ -67,13 +68,17 @@
 			avisoRever = false;
 			if (r) {
 				resposta = r.texto;
-				const destino: Etapa =
-					r.etapa === 'Apresentacao' || r.etapa === 'Cena' || r.etapa === 'Fechamento'
-						? (r.etapa as Etapa)
-						: 'Resposta';
+				const textoSalvo = r.etapa === 'Devolutiva' ? r.texto
+					: r.etapa === 'Fechamento' ? progresso().tentativas[episodioId]?.at(-1)?.texto : null;
+				if (roteiroAtual && textoSalvo?.trim()) {
+					textoEnviado = textoSalvo;
+					devolutiva = avaliar(roteiroAtual, textoSalvo);
+				}
+				let destino = ORDEM.find((item) => item === r.etapa) ?? 'Resposta';
+				if (destino === 'Devolutiva' && !devolutiva) destino = 'Resposta';
 				etapa = destino;
 				maxAtingida = Math.max(ORDEM.indexOf(destino), 0);
-				retomada = `Retomada: você parou na etapa ${ROTULOS[destino]}${
+				retomada = `Você parou na etapa ${ROTULOS[destino]}${
 					r.texto.trim() ? ' e o rascunho de resposta foi preservado' : ''
 				}.`;
 			} else {
@@ -86,6 +91,9 @@
 	});
 
 	function irParaEtapa(destino: Etapa): void {
+		if (destino === 'Devolutiva' && !devolutiva) return;
+		if (destino === 'Cena' && !concluido) iniciarEpisodio(id);
+		retomada = null;
 		etapa = destino;
 		maxAtingida = Math.max(maxAtingida, ORDEM.indexOf(destino));
 		avisoRever = false;
@@ -102,7 +110,7 @@
 	}
 
 	function podeIrPara(destino: Etapa): boolean {
-		return ORDEM.indexOf(destino) <= maxAtingida;
+		return ORDEM.indexOf(destino) <= maxAtingida && (destino !== 'Devolutiva' || devolutiva !== null);
 	}
 
 	function rever(): void {
@@ -124,6 +132,7 @@
 			orientacao: a.orientacoes.length > 0 ? a.orientacoes.join(' ') : a.proximo,
 			trecho: a.trecho
 		});
+		textoEnviado = texto;
 		devolutiva = a;
 		irParaEtapa('Devolutiva');
 	}
@@ -144,37 +153,36 @@
 	}
 
 	function salvarSair(): void {
-		salvarRascunho(id, etapa, resposta.trim());
+		if (!concluido) salvarRascunho(id, etapa, etapa === 'Devolutiva' ? textoEnviado : resposta.trim());
 		if (serie) navegar(`/serie/${serie.id}`);
 	}
 </script>
 
 {#if !serie || !episodio}
 	<section class="largura" style="padding:48px 0">
-		<h1>Episódio não encontrado</h1>
+		<h1>{textos.praticaAusente}</h1>
 		<a href="#/inicio">Voltar ao início</a>
 	</section>
 {:else if acessoNegado}
 	<section class="largura" style="padding:48px 0">
 		<h1>{episodio.titulo}</h1>
 		<p class="legenda-suave">{acessoNegado}</p>
-		<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">Voltar à série</a>
+		<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">{rotulos.voltarTema}</a>
 	</section>
 {:else if !roteiro}
 	<section class="largura" style="padding:40px 0 56px">
 		<p class="legenda-suave" style="margin:0">
-			<a href="#/serie/{serie.id}">{serie.titulo}</a> · Episódio {indice} · {episodio.minutos} min
+			<a href="#/serie/{serie.id}">{serie.titulo}</a> · {mensagens.posicao(indice, serie.episodios.length)} · {episodio.minutos} min
 		</p>
 		<h1>{episodio.titulo}</h1>
 		<div class="caixa" style="padding:24px;max-width:720px">
 			<p style="margin:0 0 10px">{sinopseEpisodio(id)}</p>
 			<p class="legenda-suave" style="margin:0">
-				Prévia do P0 — este episódio ainda não tem roteiro de prática no protótipo. Nada é
-				registrado como conclusão.
+				{textos.previa}
 			</p>
 		</div>
 		<p style="margin-top:22px">
-			<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">Voltar à série</a>
+			<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">{rotulos.voltarTema}</a>
 		</p>
 	</section>
 {:else}
@@ -183,7 +191,7 @@
 			<p class="legenda-suave" style="margin:0">
 				<a href="#/serie/{serie.id}">{serie.titulo}</a>
 				<span aria-hidden="true"> · </span>
-				Episódio {indice} — {episodio.titulo} · {episodio.minutos} min
+				{mensagens.posicao(indice, serie.episodios.length)} — {episodio.titulo} · {episodio.minutos} min
 			</p>
 			<button type="button" class="botao-solido" onclick={salvarSair}>Salvar e sair</button>
 		</div>
@@ -200,7 +208,7 @@
 		<section aria-labelledby="t-apresentacao">
 			<h2 id="t-apresentacao" class="visually-hidden">Apresentação</h2>
 			<div class="foto-larga" style="min-height:58vh">
-				<Foto src={roteiro.foto} alt="Fotografia da cena do episódio" />
+				<Foto {...fotosMentora.Apresentacao} />
 				<div class="foto-legenda">{roteiro.intro}</div>
 			</div>
 			{#if avisoRever}
@@ -217,7 +225,7 @@
 		<section aria-labelledby="t-cena">
 			<h2 id="t-cena" class="visually-hidden">Cena</h2>
 			<div class="foto-larga" style="min-height:58vh">
-				<Foto src={roteiro.foto} alt="Fotografia da cena do episódio" />
+				<Foto {...fotoInterlocutor(roteiro.foto)} />
 				<div class="foto-legenda">{roteiro.cena}</div>
 			</div>
 			{#if avisoRever}
@@ -235,7 +243,7 @@
 		<section class="duas-colunas" aria-labelledby="t-resposta">
 			<h2 id="t-resposta" class="visually-hidden">Sua resposta</h2>
 			<div class="foto-larga">
-				<Foto src={fotoMentor[estado.perfil]} alt="Fotografia da mentora" />
+				<Foto {...fotosMentora.Resposta} />
 				<div class="foto-legenda">{roteiro.pergunta}</div>
 			</div>
 			<div class="painel-marfim">
@@ -281,7 +289,7 @@
 		<section class="duas-colunas" aria-labelledby="t-devolutiva">
 			<h2 id="t-devolutiva" class="visually-hidden">Devolutiva</h2>
 			<div class="foto-larga">
-				<Foto src={fotoMentor[estado.perfil]} alt="Fotografia da mentora" />
+				<Foto {...fotosMentora.Devolutiva} />
 				<div class="foto-legenda">Devolutiva da mentora · simulação por regras</div>
 			</div>
 			<div class="painel-marfim">
@@ -304,7 +312,9 @@
 					{/if}
 				</ul>
 
+				{#if devolutiva.orientacoes.length || devolutiva.proximo !== roteiro.neutra}
 				<p style="margin:0"><strong>Próxima sugestão:</strong> {devolutiva.proximo}</p>
+			{/if}
 
 				<div style="display:flex;gap:12px;flex-wrap:wrap">
 					<button type="button" onclick={() => irParaEtapa('Resposta')}>Reformular resposta</button>
@@ -321,33 +331,34 @@
 		<section aria-labelledby="t-fechamento">
 			<h2 id="t-fechamento" class="visually-hidden">Fechamento</h2>
 			<div class="foto-larga" style="min-height:50vh">
-				<Foto src={roteiro.foto} alt="Fotografia da cena do episódio" />
+				<Foto {...fotosMentora.Fechamento} />
 				<div class="foto-legenda">{roteiro.fim}</div>
 			</div>
 			<div class="largura" style="padding:20px 3vw 26px">
 				{#if concluido}
 					<div class="caixa" style="padding:20px;max-width:720px" role="status">
-						<h2 style="margin:0 0 8px">Episódio concluído</h2>
+						<h2 style="margin:0 0 8px">{rotulos.concluida}</h2>
 						<p class="legenda-suave" style="margin:0 0 14px">
-							O episódio foi contabilizado uma vez, com {episodio.minutos} min de conteúdo estimado.
+							{mensagens.contabilizada(episodio.minutos)}
 							A devolutiva é uma simulação por regras e não avalia você.
 						</p>
 						<div style="display:flex;gap:12px;flex-wrap:wrap">
-							<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">Voltar à série</a>
-							<button type="button" onclick={repetir}>Repetir episódio</button>
+							<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">{rotulos.voltarTema}</a>
+							<button type="button" onclick={repetir}>{rotulos.repetir}</button>
 						</div>
 					</div>
 				{:else}
 					<div style="display:flex;gap:12px;flex-wrap:wrap">
 						<button type="button" onclick={voltar}>Voltar</button>
-						<button type="button" class="botao-solido" onclick={concluir}>Concluir episódio</button>
+						<button type="button" class="botao-solido" onclick={concluir}>{rotulos.concluir}</button>
 					</div>
 				{/if}
 			</div>
 		</section>
 	{/if}
 
-	<nav class="etapas" aria-label="Etapas do episódio">
+	<div class="espaco-etapas"></div>
+	<nav class="etapas" aria-label={rotulos.etapas}>
 		{#each ORDEM as e, i (e)}
 			<button
 				type="button"
@@ -371,12 +382,14 @@
 	}
 	/* Etapas sempre visíveis na base da tela durante o episódio. */
 	.etapas {
-		position: sticky;
-		bottom: 0;
+		position: fixed;
+		inset: auto 0 0;
 		background: rgba(10, 9, 8, 0.92);
 		backdrop-filter: blur(4px);
 		z-index: 20;
 	}
+	section:not(.duas-colunas) > .foto-larga :global(img) { object-position: center 15%; }
+	.espaco-etapas { height: 64px; }
 	.visually-hidden {
 		position: absolute;
 		width: 1px;

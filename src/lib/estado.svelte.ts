@@ -1,3 +1,4 @@
+import { recencia, temRoteiro } from './auxiliar';
 import { indicadores, perfis, series, type Perfil, type Progresso, type Tentativa } from './types';
 
 export type Grupo = 'Atendimento' | 'Liderança' | 'Administração';
@@ -93,7 +94,8 @@ export const estado = $state({
 	} as Record<Perfil, Progresso>,
 	disponibilidade: sementesDisponibilidade(),
 	menuAberto: false,
-	busca: ''
+	busca: '',
+	categoria: null as string | null
 });
 
 function carregar(): void {
@@ -120,6 +122,8 @@ carregar();
 
 export function trocarPerfil(p: Perfil): void {
 	estado.perfil = p;
+	estado.busca = '';
+	estado.categoria = null;
 	estado.menuAberto = false;
 	persistir();
 	navegar(p === 'Patrícia' ? '/administracao' : '/inicio');
@@ -177,14 +181,13 @@ export function episodioLiberado(serieId: string, episodioId: string): boolean {
 
 export function salvarRascunho(episodioId: string, etapa: string, texto: string): void {
 	const p = progresso();
-	if (etapa === 'Fechamento') delete p.rascunho[episodioId];
-	else p.rascunho[episodioId] = { etapa, texto };
+	p.rascunho[episodioId] = { etapa, texto };
 	persistir();
 }
 
 export function registrarTentativa(episodioId: string, tentativa: Tentativa): void {
 	const p = progresso();
-	(p.tentativas[episodioId] ??= []).push(tentativa);
+	p.tentativas[episodioId] = [...(p.tentativas[episodioId] ?? []), tentativa];
 	persistir();
 }
 
@@ -196,6 +199,7 @@ export function concluirEpisodio(serieId: string, episodioId: string, minutosCon
 		p.minutos[episodioId] = minutosConteudo;
 	}
 	delete p.rascunho[episodioId];
+	if (p.iniciadas) delete p.iniciadas[episodioId];
 	persistir();
 }
 
@@ -207,4 +211,44 @@ export function alternarDisponibilidade(serieId: string, grupo: Grupo): void {
 
 export function indicadoresDe(grupo: Grupo): [number, number, number] | null {
 	return indicadores[grupo] ?? null;
+}
+
+export function iniciarEpisodio(episodioId: string): void {
+	const p = progresso();
+	if (p.iniciadas?.[episodioId]) return;
+	p.iniciadas = { ...p.iniciadas, [episodioId]: true };
+	persistir();
+}
+
+export function roteirosLiberados(serieId: string) {
+	const serie = series.find((s) => s.id === serieId);
+	return serieLiberada(serieId)
+		? serie?.episodios.filter((e) => temRoteiro(e.id) && episodioLiberado(serieId, e.id)) ?? []
+		: [];
+}
+
+export function seriesEmAndamento() {
+	const p = progresso();
+	const ordem = recencia[estado.perfil];
+	function ultimaTentativa(serie: (typeof series)[number]): number {
+		return Math.max(0, ...serie.episodios.filter((e) => temRoteiro(e.id)).flatMap((e) => (p.tentativas[e.id] ?? []).map((t) => t.quando)));
+	}
+	return seriesDisponiveis().filter((serie) => {
+		const feitos = concluidosNaSerie(serie.id);
+		return (feitos.length > 0 && feitos.length < serie.episodios.length)
+			|| roteirosLiberados(serie.id).some((e) => p.rascunho[e.id] || p.iniciadas?.[e.id]
+				|| (!feitos.includes(e.id) && p.tentativas[e.id]?.length));
+	}).sort((a, b) =>
+		ultimaTentativa(b) - ultimaTentativa(a) || (ordem[a.id] ?? 99) - (ordem[b.id] ?? 99)
+	);
+}
+
+export function destinoNaSerie(serieId: string): string | null {
+	const roteiros = roteirosLiberados(serieId);
+	const feitos = concluidosNaSerie(serieId);
+	const p = progresso();
+	return roteiros.find((e) => p.rascunho[e.id])?.id
+		?? roteiros.find((e) => !feitos.includes(e.id))?.id
+		?? roteiros[0]?.id
+		?? null;
 }

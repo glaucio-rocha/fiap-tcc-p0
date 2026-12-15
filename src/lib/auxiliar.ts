@@ -1,4 +1,4 @@
-import { series, type Perfil, type Serie } from './types';
+import { roteiros, series, type Perfil, type Serie } from './types';
 
 /** Categoria derivada do identificador: a,p atendimento; l,d liderança; demais comunicação. */
 export function categoriaSerie(s: Serie): string {
@@ -43,12 +43,17 @@ export function sinopseSerie(s: Serie): string {
 }
 
 export function sinopseEpisodio(id: string): string {
-	return sinopsesEpisodio[id] ?? 'Prévia de episódio.';
+	return sinopsesEpisodio[id] ?? 'Ficha descritiva do P0.';
+}
+
+export type EstadoEditorial = 'available' | 'preview' | 'coming_soon';
+
+export function estadoEditorial(id: string): EstadoEditorial {
+	return Object.hasOwn(roteiros, id) ? 'available' : 'preview';
 }
 
 export function temRoteiro(id: string): boolean {
-	const s = series.find((serie) => serie.episodios.some((e) => e.id === id));
-	return !!s && ['a3', 'l2'].includes(id);
+	return estadoEditorial(id) === 'available';
 }
 
 export function seriePorId(id: string): Serie | undefined {

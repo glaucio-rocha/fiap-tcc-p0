@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { editorial } from '../config/editorial';
 	import Foto from './Foto.svelte';
 	import { categoriaSerie } from '../auxiliar';
 	import { alternarDisponibilidade, estado, grupos, indicadoresDe, type Grupo } from '../estado.svelte';
@@ -16,6 +17,7 @@
 	function personalizadasDoGrupo(g: Grupo): number {
 		return series.filter((s) => s.origem === 'Trilha personalizada' && estado.disponibilidade[s.id]?.[g] === true).length;
 	}
+	const { mensagens } = editorial;
 </script>
 
 <div class="admin">
@@ -81,11 +83,11 @@
 
 				{#each series as serie (serie.id)}
 					<div class="lista-linha">
-						<span class="miniatura"><Foto src={serie.capa} alt="Capa da série {serie.titulo}" /></span>
+						<span class="miniatura"><Foto src={serie.capa} alt={mensagens.capa(serie.titulo)} /></span>
 						<div style="flex:1">
 							<strong>{serie.titulo}</strong>
 							<p class="legenda-suave" style="margin:2px 0 0">
-								{categoriaSerie(serie)} · {serie.origem} · {serie.episodios.length} episódios
+								{categoriaSerie(serie)} · {serie.origem} · {mensagens.praticas(serie.episodios.length)}
 							</p>
 						</div>
 						<fieldset style="border:0;display:flex;gap:14px;margin:0;padding:0;flex-wrap:wrap">
@@ -112,7 +114,7 @@
 						<div style="flex:1">
 							<strong>{g}</strong>
 							<p class="legenda-suave" style="margin:2px 0 0">
-								{seriesDoGrupo(g)} séries disponíveis · {personalizadasDoGrupo(g)} trilha personalizada(s)
+								{mensagens.disponiveis(seriesDoGrupo(g))} · {mensagens.personalizadas(personalizadasDoGrupo(g))}
 							</p>
 						</div>
 					</div>

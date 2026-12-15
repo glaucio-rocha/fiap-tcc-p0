@@ -1,12 +1,14 @@
 <script lang="ts">
+	import { editorial } from '../config/editorial';
 	import Foto from './Foto.svelte';
-	import { episodioPorId, recencia, rotuloRelativo, seriePorId, temRoteiro } from '../auxiliar';
+	import { episodioPorId, rotuloRelativo, temRoteiro } from '../auxiliar';
 	import {
 		episodioLiberado,
 		navegar,
 		progresso,
 		serieLiberada,
-		estado
+		destinoNaSerie,
+		seriesEmAndamento
 	} from '../estado.svelte';
 	import { roteiros, series, type Tentativa } from '../types';
 
@@ -46,22 +48,8 @@
 	// Aba Minha atividade
 	const p = $derived(progresso());
 
-	const emAndamento = $derived.by(() => {
-		const lista = seriesDisponiveisEmAndamento();
-		return lista;
-	});
-
-	function seriesDisponiveisEmAndamento() {
-		const perfil = estado.perfil;
-		const ordem = recencia[perfil] ?? {};
-		return series
-			.filter((s) => {
-				const liberada = serieLiberada(s.id);
-				const feitos = p.serieConcluidos[s.id] ?? [];
-				return liberada && feitos.length > 0 && feitos.length < s.episodios.length;
-			})
-			.sort((x, y) => (ordem[x.id] ?? 99) - (ordem[y.id] ?? 99));
-	}
+	const emAndamento = $derived(seriesEmAndamento());
+	const { rotulos, textos, mensagens } = editorial;
 
 	const episodiosUnicos = $derived(
 		new Set(Object.values(p.serieConcluidos).flat()).size
@@ -78,13 +66,6 @@ const concluidasHistorico = $derived.by(() => {
 			.sort((x, y) => y.feitos.length - x.feitos.length);
 	});
 
-	function destinoRetomada(serieId: string): string | null {
-		const s = seriePorId(serieId);
-		if (!s) return null;
-		const feitos = new Set(p.serieConcluidos[serieId] ?? []);
-		const pendente = s.episodios.find((e) => !feitos.has(e.id));
-		return pendente ? pendente.id : null;
-	}
 </script>
 
 <section class="largura" style="padding:36px 0 56px">
@@ -113,10 +94,9 @@ const concluidasHistorico = $derived.by(() => {
 
 			{#if comTentativas.length === 0}
 				<div class="caixa" style="padding:28px">
-					<h2 style="margin:0 0 8px">Comece com uma prática</h2>
+					<h2 style="margin:0 0 8px">{textos.semTentativas}</h2>
 					<p class="legenda-suave" style="margin:0">
-						Quando você responder a um episódio com roteiro, a comparação entre tentativas aparece
-						aqui. Veja o catálogo em <a href="#/explorar">Explorar</a>.
+						{textos.convite} Veja o catálogo em <a href="#/explorar">Explorar</a>.
 					</p>
 				</div>
 			{:else}
@@ -138,7 +118,7 @@ const concluidasHistorico = $derived.by(() => {
 								<p class="legenda-suave" style="margin:8px 0 0">{primeira.orientacao}</p>
 							</div>
 							<p class="legenda-suave" style="margin:12px 0 0">
-								Há uma tentativa registrada. Repita o episódio para comparar tentativas.
+								Há uma tentativa registrada. Envie outra resposta para comparar tentativas.
 							</p>
 						{:else}
 							<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
@@ -159,7 +139,7 @@ const concluidasHistorico = $derived.by(() => {
 						{#if historicoAberto[item.id]}
 							<div style="margin-top:14px">
 								<h3 style="margin:0 0 8px;font-size:17px">Histórico de tentativas</h3>
-								{#each item.tentativas as t, i (t.quando)}
+								{#each item.tentativas as t, i}
 									<p class="legenda-suave" style="margin:4px 0">
 										{i + 1}. {rotuloRelativo(t.quando)} — “{t.texto}” · {t.orientacao}
 									</p>
@@ -194,11 +174,11 @@ const concluidasHistorico = $derived.by(() => {
 			<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 26px">
 				<div class="caixa metrica">
 					<span class="numero">{emAndamento.length}</span>
-					<p class="legenda-suave" style="margin:0">Séries em andamento</p>
+					<p class="legenda-suave" style="margin:0">{rotulos.andamento}</p>
 				</div>
 				<div class="caixa metrica">
 					<span class="numero">{episodiosUnicos}</span>
-					<p class="legenda-suave" style="margin:0">Episódios únicos concluídos</p>
+					<p class="legenda-suave" style="margin:0">{rotulos.concluidas}</p>
 				</div>
 				<div class="caixa metrica">
 					<span class="numero">{minutosEstimados}</span>
@@ -208,26 +188,27 @@ const concluidasHistorico = $derived.by(() => {
 
 			<h2 class="secao-titulo" style="font-size:22px">Continue de onde parou</h2>
 			{#if emAndamento.length === 0}
-				<p class="legenda-suave">Nenhuma série em andamento agora.</p>
+				<p class="legenda-suave">{textos.semAndamento}</p>
 			{:else}
 				{#each emAndamento as serie (serie.id)}
 					{@const feitos = p.serieConcluidos[serie.id] ?? []}
+					{@const destino = destinoNaSerie(serie.id)}
 					{@const percentual = Math.round((feitos.length / serie.episodios.length) * 100)}
 					<div class="lista-linha">
 						<span class="miniatura"><Foto src={serie.capa} alt="" /></span>
 						<div style="flex:1">
 							<strong>{serie.titulo}</strong>
-							<p class="legenda-suave" style="margin:2px 0 6px">{feitos.length} de {serie.episodios.length} episódios</p>
+							<p class="legenda-suave" style="margin:2px 0 6px">{mensagens.progresso(feitos.length, serie.episodios.length)}</p>
 							<div class="barra-progresso" role="img" aria-label="{percentual}% concluído">
 								<span style="width:{percentual}%"></span>
 							</div>
 						</div>
-						{#if destinoRetomada(serie.id)}
-							<button type="button" class="botao-solido" onclick={() => navegar(`/episodio/${destinoRetomada(serie.id)}`)}>
-								Retomar
+						{#if destino}
+							<button type="button" class="botao-solido" onclick={() => navegar(`/episodio/${destino}`)}>
+								{p.rascunho[destino] ? rotulos.continuar : feitos.includes(destino) ? rotulos.repetir : rotulos.iniciar}
 							</button>
 						{:else}
-							<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">Ver série</a>
+							<a class="botao-solido" style="display:inline-block" href="#/serie/{serie.id}">{rotulos.conhecer}</a>
 						{/if}
 					</div>
 				{/each}
@@ -241,7 +222,7 @@ const concluidasHistorico = $derived.by(() => {
 					<p style="margin:6px 0">
 						<strong>{item.serie.titulo}</strong>
 						<span class="legenda-suave">
-							— {item.feitos.length} de {item.serie.episodios.length} episódios:
+							— {mensagens.progresso(item.feitos.length, item.serie.episodios.length)} ·
 							{item.feitos.map((eid) => item.serie.episodios.find((e) => e.id === eid)?.titulo).join(', ')}
 						</span>
 					</p>

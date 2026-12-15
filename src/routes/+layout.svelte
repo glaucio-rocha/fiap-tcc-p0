@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { editorial } from '../lib/config/editorial';
 	import '../app.css';
 	import { estado, restaurar, trocarPerfil } from '../lib/estado.svelte';
 	import { rota } from '../lib/rota.svelte';
@@ -34,6 +35,7 @@
 		estado.menuAberto = false;
 		irPara('/inicio');
 	}
+	const { rotulos } = editorial;
 </script>
 
 <svelte:window
@@ -67,8 +69,8 @@
 				id="busca-global"
 				class="campo-busca"
 				type="search"
-				placeholder="Buscar série ou tema"
-				aria-label="Buscar série ou tema"
+				placeholder={rotulos.buscar}
+				aria-label={rotulos.buscar}
 				value={estado.busca}
 				oninput={aoDigitarBusca}
 			/>
