@@ -1,4 +1,4 @@
-# Entrevozes • contrato funcional do P0
+# EnsaIA • contrato funcional do P0
 ## Direção de arte
 Desktop 1440×900 e 1366×768, rolagem vertical natural. Fundo #100f0e, texto #fffaf5, âmbar #ffa860, marfim #fff4e6. Sans do sistema, título 44–54px, corpo 18px. Margens 3vw. Logo de dois balões sobrepostos em SVG e marca branca. Barra preta 68px, Início, Explorar, Minha jornada, busca e menu com nome. Indique seleção por sublinhado e aria-current. Foco visível, teclado, contraste e rótulos. Fotografias object-fit cover. Sem modais de boas-vindas.
 ## Estado

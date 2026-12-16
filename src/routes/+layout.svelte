@@ -45,14 +45,14 @@
 />
 
 <header class="barra">
-	<a class="marca" href="#/inicio" aria-label="Entrevozes, página inicial">
+	<a class="marca" href="#/inicio" aria-label="EnsaIA, página inicial">
 		<svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
 			<circle cx="12" cy="12" r="9" fill="none" stroke="#ffa860" stroke-width="2.4" />
 			<path d="M7 20 L5 26 L12 21" fill="none" stroke="#ffa860" stroke-width="2.4" stroke-linejoin="round" />
 			<circle cx="23" cy="17" r="8" fill="none" stroke="#fff4e6" stroke-width="2.4" />
 			<path d="M27 24 L29 29 L22 25" fill="none" stroke="#fff4e6" stroke-width="2.4" stroke-linejoin="round" />
 		</svg>
-		Entrevozes
+		EnsaIA
 	</a>
 
 	{#if estado.perfil !== 'Patrícia'}

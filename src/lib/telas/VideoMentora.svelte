@@ -15,7 +15,7 @@
 
 	function falhar(causa: unknown): void {
 		if (!ativo || indisponivel || !video) return;
-		console.warn('Entrevozes: vídeo indisponível.', midia.src, causa);
+		console.warn('EnsaIA: vídeo indisponível.', midia.src, causa);
 		video.pause();
 		indisponivel = true;
 	}
